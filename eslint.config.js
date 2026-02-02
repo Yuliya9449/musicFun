@@ -1,0 +1,37 @@
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import tseslint from 'typescript-eslint'
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+export default defineConfig([
+  globalIgnores(['dist', 'node_modules', 'package.json', 'pnpm-lock.yaml']),
+  {
+    files: ['**/*.{js,jsx,ts,tsx,mjs,cjs}'],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      globals: globals.browser,
+    },
+    rules: {
+      'no-console': ['error', { allow: ['warn', 'error'] }], // Предупреждать о console.log, но разрешить warn и error
+      'no-debugger': 'error', // предупреждение о debugger
+      'no-unused-vars': 'warn', // Отключаем базовое правило (неиспользуемые переменные)
+      'no-useless-assignment': 'warn', // предупреждение о бесполезном присваивании
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        {
+          argsIgnorePattern: '^_', // Игнорировать параметры, начинающиеся с _
+          varsIgnorePattern: '^_', // Игнорировать переменные, начинающиеся с _
+          caughtErrorsIgnorePattern: '^_', // Игнорировать ошибки в catch, начинающиеся с _
+        },
+      ],
+      '@typescript-eslint/no-explicit-any': 'warn', // any запрещён
+    },
+  },
+])
