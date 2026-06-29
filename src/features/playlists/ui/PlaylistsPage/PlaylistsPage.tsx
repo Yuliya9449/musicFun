@@ -1,5 +1,6 @@
 import s from './PlaylistsPage.module.css'
 import { useFetchPlaylistsQuery } from '@/features/playlists/api/playlistsApi'
+import { CreatePlaylistForm } from './CreatePlaylistForm/CreatePlaylistForm'
 
 export const PlaylistsPage = () => {
   const { data } = useFetchPlaylistsQuery({})
@@ -7,6 +8,7 @@ export const PlaylistsPage = () => {
   return (
     <div className={s.container}>
       <h1>Playlists page</h1>
+      <CreatePlaylistForm />
       <div className={s.items}>
         {data?.data.map((playlist) => {
           return (

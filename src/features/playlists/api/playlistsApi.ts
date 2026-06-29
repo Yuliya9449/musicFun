@@ -1,5 +1,10 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
-import type { FetchPlaylistsArgs, PlaylistsResponse } from '@/features/playlists/api/playlistsApi.types'
+import type {
+  CreatePlaylistArgs,
+  FetchPlaylistsArgs,
+  PlaylistData,
+  PlaylistsResponse,
+} from '@/features/playlists/api/playlistsApi.types'
 
 export const playlistsApi = createApi({
   reducerPath: 'playlistsApi',
@@ -8,15 +13,19 @@ export const playlistsApi = createApi({
     headers: {
       'API-KEY': import.meta.env.VITE_API_KEY,
     },
+    prepareHeaders: (headers) => {
+      headers.set('Authorization', `Bearer ${import.meta.env.VITE_ACCESS_TOKEN}`)
+      return headers
+    },
   }),
   endpoints: (builder) => ({
     fetchPlaylists: builder.query<PlaylistsResponse, FetchPlaylistsArgs>({
-      query: (params) => ({
-        url: `/playlists`,
-        params,
-      }),
+      query: (params) => ({ url: `/playlists`, params }),
+    }),
+    createPlaylist: builder.mutation<{ data: PlaylistData }, { data: CreatePlaylistArgs }>({
+      query: (body) => ({ method: 'post', url: '/playlists', body }),
     }),
   }),
 })
 
-export const { useFetchPlaylistsQuery } = playlistsApi
+export const { useFetchPlaylistsQuery, useCreatePlaylistMutation } = playlistsApi

@@ -46,3 +46,9 @@ export type FetchPlaylistsArgs = {
   trackId?: string
   onlyLikedByMe?: boolean
 }
+
+// Arguments
+export type CreatePlaylistArgs = {
+  type: 'playlists'
+  attributes: { title: string; description: string }
+}
