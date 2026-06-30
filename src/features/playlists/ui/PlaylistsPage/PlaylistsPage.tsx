@@ -1,23 +1,20 @@
 import s from './PlaylistsPage.module.css'
-import {
-  useFetchPlaylistsQuery,
-  useDeletePlaylistMutation,
-  useUpdatePlaylistMutation,
-} from '@/features/playlists/api/playlistsApi'
+import { useDeletePlaylistMutation, useFetchPlaylistsQuery } from '@/features/playlists/api/playlistsApi'
 import { CreatePlaylistForm } from './CreatePlaylistForm/CreatePlaylistForm'
-import { type SubmitHandler, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { useState } from 'react'
 import type { PlaylistSummary, UpdatePlaylistFormValues } from '@/features/playlists/api/playlistsApi.types'
+import { PlaylistItem } from '@/features/playlists/ui/PlaylistsPage/CreatePlaylistForm/PlaylistItem/PlaylistItem'
+import { EditPlaylistForm } from '@/features/playlists/ui/PlaylistsPage/EditPlaylistForm/EditPlaylistForm'
 
 export const PlaylistsPage = () => {
   const { data } = useFetchPlaylistsQuery({})
 
   const [deletePlaylist] = useDeletePlaylistMutation()
-  const [updatePlaylist] = useUpdatePlaylistMutation()
 
   const { register, handleSubmit, reset } = useForm<UpdatePlaylistFormValues>()
 
-  const [playlistId, setPlaylistId] = useState<string | null>(null)
+  const [currentPlaylistId, setCurrentPlaylistId] = useState<string | null>(null)
 
   const deletePlaylistHandler = (playlistId: string) => {
     if (confirm('Are you sure you want to delete the playlist?')) {
@@ -26,7 +23,7 @@ export const PlaylistsPage = () => {
   }
 
   const showEditForm = (playlist: PlaylistSummary) => {
-    setPlaylistId(playlist.id)
+    setCurrentPlaylistId(playlist.id)
     reset({
       title: playlist.attributes.title,
       description: '',
@@ -35,15 +32,7 @@ export const PlaylistsPage = () => {
   }
 
   const closeEditForm = () => {
-    setPlaylistId(null)
-  }
-
-  const onSubmit: SubmitHandler<UpdatePlaylistFormValues> = (formData) => {
-    if (!playlistId) return
-
-    updatePlaylist({ playlistId, body: { data: { type: 'playlists', attributes: formData } } })
-      .unwrap()
-      .then(() => setPlaylistId(null))
+    setCurrentPlaylistId(null)
   }
 
   return (
@@ -54,22 +43,16 @@ export const PlaylistsPage = () => {
         {data?.data.map((playlist) => {
           return (
             <div className={s.item} key={playlist.id}>
-              {playlistId === playlist.id ? (
-                <form onSubmit={handleSubmit(onSubmit)}>
-                  <input {...register('title')} placeholder={'title'} />
-                  <input {...register('description')} placeholder={'description'} />
-                  <button type={'submit'}>save</button>
-                  <button type={'button'} onClick={() => closeEditForm()}>
-                    cancel
-                  </button>
-                </form>
+              {currentPlaylistId === playlist.id ? (
+                <EditPlaylistForm
+                  register={register}
+                  closeEditForm={closeEditForm}
+                  currentPlaylistId={currentPlaylistId}
+                  setCurrentPlaylistId={setCurrentPlaylistId}
+                  handleSubmit={handleSubmit}
+                />
               ) : (
-                <div>
-                  <div>title: {playlist.attributes.title}</div>
-                  <div>userName: {playlist.attributes.user.name}</div>
-                  <button onClick={() => showEditForm(playlist)}>update</button>
-                  <button onClick={() => deletePlaylistHandler(playlist.id)}>delete</button>
-                </div>
+                <PlaylistItem playlist={playlist} showEditForm={showEditForm} deletePlaylist={deletePlaylistHandler} />
               )}
             </div>
           )
