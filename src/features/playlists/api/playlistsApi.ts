@@ -2,8 +2,9 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import type {
   CreatePlaylistArgs,
   FetchPlaylistsArgs,
-  PlaylistData,
+  Playlist,
   PlaylistsResponse,
+  UpdatePlaylistArgs,
 } from '@/features/playlists/api/playlistsApi.types'
 
 export const playlistsApi = createApi({
@@ -22,10 +23,21 @@ export const playlistsApi = createApi({
     fetchPlaylists: builder.query<PlaylistsResponse, FetchPlaylistsArgs>({
       query: (params) => ({ url: `/playlists`, params }),
     }),
-    createPlaylist: builder.mutation<{ data: PlaylistData }, { data: CreatePlaylistArgs }>({
+    createPlaylist: builder.mutation<{ data: Playlist }, CreatePlaylistArgs>({
       query: (body) => ({ method: 'post', url: '/playlists', body }),
+    }),
+    deletePlaylist: builder.mutation<void, string>({
+      query: (playlistId) => ({ method: 'delete', url: `/playlists/${playlistId}` }),
+    }),
+    updatePlaylist: builder.mutation<void, { playlistId: string; body: UpdatePlaylistArgs }>({
+      query: ({ playlistId, body }) => ({ method: 'put', url: `/playlists/${playlistId}`, body }),
     }),
   }),
 })
 
-export const { useFetchPlaylistsQuery, useCreatePlaylistMutation } = playlistsApi
+export const {
+  useFetchPlaylistsQuery,
+  useCreatePlaylistMutation,
+  useDeletePlaylistMutation,
+  useUpdatePlaylistMutation,
+} = playlistsApi
