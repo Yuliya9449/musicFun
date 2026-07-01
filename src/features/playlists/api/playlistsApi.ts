@@ -6,6 +6,7 @@ import type {
   PlaylistsResponse,
   UpdatePlaylistArgs,
 } from '@/features/playlists/api/playlistsApi.types'
+import type { Images } from '@/common/types'
 
 export const playlistsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -25,6 +26,19 @@ export const playlistsApi = baseApi.injectEndpoints({
       query: ({ playlistId, body }) => ({ method: 'put', url: `/playlists/${playlistId}`, body }),
       invalidatesTags: ['Playlist'],
     }),
+    uploadPlaylistCover: builder.mutation<Images, { playlistId: string; file: File }>({
+      query: ({ playlistId, file }) => {
+        const formData = new FormData()
+        formData.append('file', file)
+
+        return {
+          method: 'post',
+          url: `/playlists/${playlistId}/images/main`,
+          body: formData,
+        }
+      },
+      invalidatesTags: ['Playlist'],
+    }),
   }),
 })
 
@@ -33,4 +47,5 @@ export const {
   useCreatePlaylistMutation,
   useDeletePlaylistMutation,
   useUpdatePlaylistMutation,
+  useUploadPlaylistCoverMutation,
 } = playlistsApi

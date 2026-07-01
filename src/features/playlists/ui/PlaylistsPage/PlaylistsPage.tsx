@@ -4,7 +4,7 @@ import { CreatePlaylistForm } from './CreatePlaylistForm/CreatePlaylistForm'
 import { useForm } from 'react-hook-form'
 import { useState } from 'react'
 import type { PlaylistSummary, UpdatePlaylistFormValues } from '@/features/playlists/api/playlistsApi.types'
-import { PlaylistItem } from '@/features/playlists/ui/PlaylistsPage/CreatePlaylistForm/PlaylistItem/PlaylistItem'
+import { PlaylistItem } from '@/features/playlists/ui/PlaylistsPage/PlaylistItem/PlaylistItem'
 import { EditPlaylistForm } from '@/features/playlists/ui/PlaylistsPage/EditPlaylistForm/EditPlaylistForm'
 
 export const PlaylistsPage = () => {
