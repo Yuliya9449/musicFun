@@ -40,23 +40,21 @@ export const PlaylistsPage = () => {
       <h1>Playlists page</h1>
       <CreatePlaylistForm />
       <div className={s.items}>
-        {data?.data.map((playlist) => {
-          return (
-            <div className={s.item} key={playlist.id}>
-              {currentPlaylistId === playlist.id ? (
-                <EditPlaylistForm
-                  register={register}
-                  closeEditForm={closeEditForm}
-                  currentPlaylistId={currentPlaylistId}
-                  setCurrentPlaylistId={setCurrentPlaylistId}
-                  handleSubmit={handleSubmit}
-                />
-              ) : (
-                <PlaylistItem playlist={playlist} showEditForm={showEditForm} deletePlaylist={deletePlaylistHandler} />
-              )}
-            </div>
-          )
-        })}
+        {data?.data.map((playlist) => (
+          <div className={s.item} key={playlist.id}>
+            {currentPlaylistId === playlist.id ? (
+              <EditPlaylistForm
+                register={register}
+                closeEditForm={closeEditForm}
+                currentPlaylistId={currentPlaylistId}
+                setCurrentPlaylistId={setCurrentPlaylistId}
+                handleSubmit={handleSubmit}
+              />
+            ) : (
+              <PlaylistItem playlist={playlist} showEditForm={showEditForm} deletePlaylist={deletePlaylistHandler} />
+            )}
+          </div>
+        ))}
       </div>
     </div>
   )

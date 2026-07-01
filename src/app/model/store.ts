@@ -1,12 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit/react'
-import { playlistsApi } from '@/features/playlists/api/playlistsApi'
 import { setupListeners } from '@reduxjs/toolkit/query/react'
+import { baseApi } from '@/app/api/baseApi'
 
 export const store = configureStore({
   reducer: {
-    [playlistsApi.reducerPath]: playlistsApi.reducer,
+    [baseApi.reducerPath]: baseApi.reducer,
   },
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(playlistsApi.middleware),
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(baseApi.middleware),
   devTools: process.env.NODE_ENV !== 'production',
 })
 

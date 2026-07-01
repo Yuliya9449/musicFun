@@ -4,10 +4,10 @@ import { useUpdatePlaylistMutation } from '@/features/playlists/api/playlistsApi
 
 type Props = {
   currentPlaylistId: string
+  setCurrentPlaylistId: (playlistId: null) => void
+  closeEditForm: () => void
   register: UseFormRegister<UpdatePlaylistFormValues>
   handleSubmit: UseFormHandleSubmit<UpdatePlaylistFormValues>
-  closeEditForm: () => void
-  setCurrentPlaylistId: (playlistId: null) => void
 }
 
 export const EditPlaylistForm = ({
