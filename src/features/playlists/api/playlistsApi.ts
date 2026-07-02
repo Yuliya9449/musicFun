@@ -39,6 +39,10 @@ export const playlistsApi = baseApi.injectEndpoints({
       },
       invalidatesTags: ['Playlist'],
     }),
+    deletePlaylistCover: builder.mutation<void, string>({
+      query: (playlistId) => ({ method: 'delete', url: `/playlists/${playlistId}/images/main` }),
+      invalidatesTags: ['Playlist'],
+    }),
   }),
 })
 
@@ -48,4 +52,5 @@ export const {
   useDeletePlaylistMutation,
   useUpdatePlaylistMutation,
   useUploadPlaylistCoverMutation,
+  useDeletePlaylistCoverMutation,
 } = playlistsApi
