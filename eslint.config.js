@@ -21,17 +21,24 @@ export default defineConfig([
     rules: {
       'no-console': ['error', { allow: ['warn', 'error'] }], // Предупреждать о console.log, но разрешить warn и error
       'no-debugger': 'error', // предупреждение о debugger
-      'no-unused-vars': 'warn', // Отключаем базовое правило (неиспользуемые переменные)
       'no-useless-assignment': 'warn', // предупреждение о бесполезном присваивании
+      'no-unused-vars': 'off', // Отключаем базовое правило (неиспользуемые переменные)
       '@typescript-eslint/no-unused-vars': [
+        // и включаем здесь
         'warn',
         {
           argsIgnorePattern: '^_', // Игнорировать параметры, начинающиеся с _
           varsIgnorePattern: '^_', // Игнорировать переменные, начинающиеся с _
           caughtErrorsIgnorePattern: '^_', // Игнорировать ошибки в catch, начинающиеся с _
+          destructuredArrayIgnorePattern: '^_',
         },
       ],
       '@typescript-eslint/no-explicit-any': 'warn', // any запрещён
+      'object-shorthand': ['warn', 'always'], // { name: name } → { name }
+      eqeqeq: ['error', 'always'], // === вместо ==
+      'spaced-comment': ['warn', 'always'], // // text (с пробелом)
+      'no-duplicate-imports': 'warn',
+      'max-lines': ['warn', { max: 80, skipComments: true }], // Файл не больше 80 строк
     },
   },
 ])
