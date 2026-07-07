@@ -1,0 +1,54 @@
+.container {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.button {
+  padding: 4px 10px;
+  min-width: 32px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  background: white;
+  color: black;
+  font-weight: normal;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.button:hover:not(:disabled) {
+  background-color: #f0f0f0;
+}
+
+.buttonActive {
+  border: 2px solid #ececec;
+  background: #ececec;
+  font-weight: bold;
+  cursor: default;
+}
+
+.buttonDots {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.buttonDots:not(:disabled) {
+  cursor: pointer;
+  opacity: 1;
+}
+
+.buttonDots:disabled {
+  cursor: not-allowed;
+  opacity: 0.3;
+}
+
+.buttonNav {
+  padding: 4px 12px;
+  font-weight: bold;
+}
+
+.buttonNav:disabled {
+  cursor: default;
+  opacity: 0.4;
+}

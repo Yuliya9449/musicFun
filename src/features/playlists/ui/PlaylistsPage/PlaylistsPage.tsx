@@ -7,8 +7,10 @@ import type { PlaylistSummary, UpdatePlaylistFormValues } from '@/features/playl
 import { PlaylistItem } from '@/features/playlists/ui/PlaylistsPage/PlaylistItem/PlaylistItem'
 import { EditPlaylistForm } from '@/features/playlists/ui/PlaylistsPage/EditPlaylistForm/EditPlaylistForm'
 import { useDebounceValue } from '@/common/hooks'
+import { Pagination } from '@/common/components/Pagination/Pagination'
 
 export const PlaylistsPage = () => {
+  const [currentPage, setCurrentPage] = useState(1)
   const [currentPlaylistId, setCurrentPlaylistId] = useState<string | null>(null)
   const [searchValue, setSearchValue] = useState<string>('')
   const debouncedSearchValue = useDebounceValue(searchValue, 700)
@@ -16,7 +18,11 @@ export const PlaylistsPage = () => {
   const { register, handleSubmit, reset } = useForm<UpdatePlaylistFormValues>()
 
   const [deletePlaylist] = useDeletePlaylistMutation()
-  const { data, isLoading } = useFetchPlaylistsQuery({ search: debouncedSearchValue })
+  const { data, isLoading } = useFetchPlaylistsQuery({
+    search: debouncedSearchValue,
+    pageNumber: currentPage,
+    pageSize: 4,
+  })
 
   const deletePlaylistHandler = (playlistId: string) => {
     if (confirm('Are you sure you want to delete the playlist?')) {
@@ -40,23 +46,22 @@ export const PlaylistsPage = () => {
   const onChangeSearchValueHandler = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchValue(event.target.value)
   }
+  const isPlaylistsEmpty = !isLoading && data?.data.length === 0
 
   return (
     <div className={s.container}>
       <h1>Playlists page</h1>
 
-      <>
-        <input
-          type={'search'}
-          placeholder={'Search playlist by title'}
-          value={searchValue}
-          onChange={onChangeSearchValueHandler}
-        />
-      </>
+      <input
+        type={'search'}
+        placeholder={'Search playlist by title'}
+        value={searchValue}
+        onChange={onChangeSearchValueHandler}
+      />
 
       <CreatePlaylistForm />
       <div className={s.items}>
-        {!isLoading && !data?.data.length && <p>Playlists not found</p>}
+        {isPlaylistsEmpty && <p>Playlists not found</p>}
         {data?.data.map((playlist) => (
           <div className={s.item} key={playlist.id}>
             {currentPlaylistId === playlist.id ? (
@@ -73,6 +78,9 @@ export const PlaylistsPage = () => {
           </div>
         ))}
       </div>
+      {!isLoading && data && (
+        <Pagination currentPage={currentPage} totalPages={data?.meta.pagesCount || 1} onPageChange={setCurrentPage} />
+      )}
     </div>
   )
 }
