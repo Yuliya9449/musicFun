@@ -18,10 +18,12 @@ export const PlaylistsPage = () => {
   const { register, handleSubmit, reset } = useForm<UpdatePlaylistFormValues>()
 
   const [deletePlaylist] = useDeletePlaylistMutation()
+  const [pageSize, setPageSize] = useState(2)
+
   const { data, isLoading } = useFetchPlaylistsQuery({
     search: debouncedSearchValue,
     pageNumber: currentPage,
-    pageSize: 4,
+    pageSize,
   })
 
   const deletePlaylistHandler = (playlistId: string) => {
@@ -45,7 +47,14 @@ export const PlaylistsPage = () => {
 
   const onChangeSearchValueHandler = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchValue(event.target.value)
+    setCurrentPage(1)
   }
+
+  const changePageSizeHandler = (size: number) => {
+    setPageSize(size)
+    setCurrentPage(1)
+  }
+
   const isPlaylistsEmpty = !isLoading && data?.data.length === 0
 
   return (
@@ -79,7 +88,13 @@ export const PlaylistsPage = () => {
         ))}
       </div>
       {!isLoading && data && (
-        <Pagination currentPage={currentPage} totalPages={data?.meta.pagesCount || 1} onPageChange={setCurrentPage} />
+        <Pagination
+          currentPage={currentPage}
+          totalPages={data?.meta.pagesCount || 1}
+          onPageChange={setCurrentPage}
+          pageSize={pageSize}
+          changePageSize={changePageSizeHandler}
+        />
       )}
     </div>
   )
