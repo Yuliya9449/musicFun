@@ -1,5 +1,6 @@
 import type { PaginationItem } from '@/common/utils/getPaginationItems'
-import styles from '../Pagination.module.css'
+import styles from './PageButton.module.css'
+import st from '../PaginationControls.module.css'
 
 type Props = {
   page: PaginationItem
@@ -17,7 +18,7 @@ export const PageButton = ({ page, currentPage, canExpandLeft, canExpandRight, o
 
   const canClickDots = (isLeftDots && canExpandLeft) || (isRightDots && canExpandRight)
 
-  const buttonClassName = `${styles.button} ${isActive ? styles.buttonActive : ''} ${isDots ? styles.buttonDots : ''}`
+  const buttonClassName = `${st.button} ${isActive ? styles.buttonActive : ''} ${isDots ? styles.buttonDots : ''}`
 
   return (
     <button

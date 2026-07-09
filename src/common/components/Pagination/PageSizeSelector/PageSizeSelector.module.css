@@ -1,0 +1,26 @@
+.pageSizeLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #333333;
+  cursor: pointer;
+}
+
+.pageSizeSelect {
+  padding: 4px 8px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  background: white;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.pageSizeSelect:focus {
+  border-color: #333333;
+}
+
+.pageSizeText {
+  white-space: nowrap;
+}

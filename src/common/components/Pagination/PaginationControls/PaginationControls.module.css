@@ -1,0 +1,31 @@
+.pagination {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.button {
+  padding: 4px 10px;
+  min-width: 32px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  background: white;
+  color: black;
+  font-weight: normal;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.button:hover:not(:disabled) {
+  background-color: #f0f0f0;
+}
+
+.buttonNav {
+  padding: 4px 12px;
+  font-weight: bold;
+}
+
+.buttonNav:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
