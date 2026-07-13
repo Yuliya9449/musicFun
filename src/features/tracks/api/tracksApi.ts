@@ -10,12 +10,10 @@ export const tracksApi = baseApi.injectEndpoints({
           return lastPage.meta.nextCursor ?? undefined // эта функция должна вернуть обязательно undefined (по документации)
         },
       },
-      query: ({ queryArg, pageParam }): { url: string; params: FetchTracksArgs } => {
-        return {
-          url: '/playlists/tracks',
-          params: { ...queryArg, cursor: pageParam, pageSize: 10, paginationType: 'cursor' },
-        }
-      },
+      query: ({ queryArg, pageParam }): { url: string; params: FetchTracksArgs } => ({
+        url: '/playlists/tracks',
+        params: { ...queryArg, cursor: pageParam, pageSize: 10, paginationType: 'cursor' },
+      }),
     }),
   }),
 })
