@@ -1,3 +1,9 @@
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
 .layout {
   max-width: 1186px;
   margin: 0 auto 200px;
