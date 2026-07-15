@@ -1,14 +1,21 @@
 import { type SubmitHandler, useForm } from 'react-hook-form'
 import { useCreatePlaylistMutation } from '@/features/playlists/api/playlistsApi'
 
-export const CreatePlaylistForm = () => {
+type Props = {
+  returnToFirstPage: () => void
+}
+
+export const CreatePlaylistForm = ({ returnToFirstPage }: Props) => {
   const { register, handleSubmit, reset } = useForm<{ title: string; description: string }>()
   const [createPlaylist] = useCreatePlaylistMutation()
 
   const onSubmit: SubmitHandler<{ title: string; description: string }> = (attributes) => {
     createPlaylist({ data: { type: 'playlists', attributes } })
       .unwrap()
-      .then(() => reset())
+      .then(() => {
+        reset()
+        returnToFirstPage()
+      })
   }
 
   return (

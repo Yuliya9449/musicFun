@@ -1,9 +1,9 @@
-import s from './PlaylistsPage.module.css'
+import styles from './PlaylistsPage.module.css'
 import { useFetchPlaylistsQuery } from '@/features/playlists/api/playlistsApi'
 import { CreatePlaylistForm } from './CreatePlaylistForm/CreatePlaylistForm'
 import { type ChangeEvent, useState } from 'react'
 import { useDebounceValue } from '@/common/hooks'
-import { Pagination } from '@/common/components/Pagination/Pagination'
+import { Pagination } from '@/common/components'
 import { PlaylistsList } from '@/features/playlists/ui/PlaylistsPage/PlaylistsList/PlaylistsList'
 
 export const PlaylistsPage = () => {
@@ -30,7 +30,7 @@ export const PlaylistsPage = () => {
   }
 
   return (
-    <div className={s.container}>
+    <div className={styles.container}>
       <h1>Playlists page</h1>
 
       <input
@@ -40,7 +40,7 @@ export const PlaylistsPage = () => {
         onChange={onChangeSearchValueHandler}
       />
 
-      <CreatePlaylistForm />
+      <CreatePlaylistForm returnToFirstPage={() => setCurrentPage(1)} />
       <PlaylistsList playlists={data?.data || []} isPlaylistsLoading={isLoading} />
       {!isLoading && data && (
         <Pagination
