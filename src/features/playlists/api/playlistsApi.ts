@@ -17,6 +17,15 @@ export const playlistsApi = baseApi.injectEndpoints({
     createPlaylist: builder.mutation<{ data: Playlist }, CreatePlaylistArgs>({
       query: (body) => ({ method: 'post', url: '/playlists', body }),
       invalidatesTags: ['Playlist'],
+      // TODO
+      //  если ошибка, то toast с ошибкой два раза показывается,
+      //  потом переделаю так все запросы
+      // onQueryStarted: async (_, { dispatch, queryFulfilled }) => {
+      //   const result = await queryFulfilled
+      //   if (result) {
+      //     dispatch(playlistsApi.util.invalidateTags(['Playlist']))
+      //   }
+      // },
     }),
     deletePlaylist: builder.mutation<void, string>({
       query: (playlistId) => ({ method: 'delete', url: `/playlists/${playlistId}` }),

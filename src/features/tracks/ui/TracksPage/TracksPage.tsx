@@ -7,6 +7,7 @@ export const TracksPage = () => {
 
   const tracks = data?.pages.flatMap((page) => page.data) ?? []
 
+  // TODO loader
   if (isLoading) {
     return <span style={{ fontSize: '30px' }}>Skeleton loader...</span>
   }

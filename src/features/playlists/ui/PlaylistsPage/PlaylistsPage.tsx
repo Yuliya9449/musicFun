@@ -29,6 +29,7 @@ export const PlaylistsPage = () => {
     setCurrentPage(1)
   }
 
+  // TODO loader
   if (isLoading) {
     return <span style={{ fontSize: '30px' }}>Skeleton loader...</span>
   }
