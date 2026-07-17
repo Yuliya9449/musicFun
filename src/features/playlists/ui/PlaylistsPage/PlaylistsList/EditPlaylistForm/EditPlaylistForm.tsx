@@ -2,7 +2,6 @@ import { type SubmitHandler, useForm } from 'react-hook-form'
 import type { UpdatePlaylistFormValues } from '@/features/playlists/api/playlistsApi.types'
 import { useUpdatePlaylistMutation } from '@/features/playlists/api/playlistsApi'
 import type { Tag } from '@/common/types'
-import { toast } from 'react-toastify'
 
 type Props = {
   title: string
@@ -26,23 +25,18 @@ export const EditPlaylistForm = ({ title, tags, closeEditForm, currentPlaylistId
 
   const [updatePlaylist] = useUpdatePlaylistMutation()
 
-  const onSubmit: SubmitHandler<UpdatePlaylistFormValues> = async (formData) => {
+  const onSubmit: SubmitHandler<UpdatePlaylistFormValues> = (formData) => {
     if (!currentPlaylistId) return
-    try {
-      await updatePlaylist({
-        playlistId: currentPlaylistId,
-        body: { data: { type: 'playlists', attributes: formData } },
-      }).unwrap()
-      closeEditForm()
-    } catch (error) {
-      console.error('Failed to update playlist:', error)
-      toast.error('Failed to update playlist. Try later.')
-    }
+    updatePlaylist({
+      playlistId: currentPlaylistId,
+      body: { data: { type: 'playlists', attributes: formData } },
+    })
+    closeEditForm()
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <input {...register('title')} placeholder={'title'} />
+      <input {...register('title')} placeholder={'title'} autoFocus />
       <input {...register('description')} placeholder={'description'} />
 
       <button type="submit" disabled={isSubmitting}>

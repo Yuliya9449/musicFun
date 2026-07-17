@@ -8,6 +8,37 @@ import type {
 } from '@/features/playlists/api/playlistsApi.types'
 import type { Images } from '@/common/types'
 
+/**
+ * Applies an optimistic update to the RTK Query cache with automatic rollback on error.
+ *
+ * Encapsulates repetitive mutation logic: finding active queries in the cache,
+ * safely mutating data via Immer, and rolling back changes via `.undo()` if the request fails.
+ *
+ * @param lifecycleApi - The RTK Query mutation lifecycle API object containing
+ * `getState`, `dispatch`, and `queryFulfilled`.
+ * @param updateDraft - A callback function that captures the necessary data via closures from the outer scope and mutates the cache draft.
+ * It operates via Immer, allowing direct mutations.
+ * @returns A promise that resolves upon a successful server response.
+ * In case of a network/server error, it automatically rolls back the optimistic changes.
+ */
+const applyOptimisticUpdate = async (
+  { getState, dispatch, queryFulfilled }: any,
+  updateDraft: (draft: PlaylistsResponse) => void,
+) => {
+  const cachedArgs = playlistsApi.util.selectCachedArgsForQuery(getState(), 'fetchPlaylists')
+  if (!cachedArgs.length) return
+
+  const patchResults = cachedArgs.map((args) =>
+    dispatch(playlistsApi.util.updateQueryData('fetchPlaylists', args, updateDraft)),
+  )
+
+  try {
+    await queryFulfilled
+  } catch {
+    patchResults.forEach((p) => p.undo())
+  }
+}
+
 export const playlistsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     fetchPlaylists: builder.query<PlaylistsResponse, FetchPlaylistsArgs>({
@@ -16,24 +47,35 @@ export const playlistsApi = baseApi.injectEndpoints({
     }),
     createPlaylist: builder.mutation<{ data: Playlist }, CreatePlaylistArgs>({
       query: (body) => ({ method: 'post', url: '/playlists', body }),
-      invalidatesTags: ['Playlist'],
-      // TODO
-      //  если ошибка, то toast с ошибкой два раза показывается,
-      //  потом переделаю так все запросы
-      // onQueryStarted: async (_, { dispatch, queryFulfilled }) => {
-      //   const result = await queryFulfilled
-      //   if (result) {
-      //     dispatch(playlistsApi.util.invalidateTags(['Playlist']))
-      //   }
-      // },
+      invalidatesTags: (_result, error) => (error ? [] : ['Playlist']),
     }),
     deletePlaylist: builder.mutation<void, string>({
       query: (playlistId) => ({ method: 'delete', url: `/playlists/${playlistId}` }),
-      invalidatesTags: ['Playlist'],
+      invalidatesTags: (_result, error) => (error ? [] : ['Playlist']),
+      onQueryStarted: (playlistId, mutationLifeCycleApi) => {
+        return applyOptimisticUpdate(mutationLifeCycleApi, (draft: PlaylistsResponse) => {
+          const index = draft.data.findIndex((p) => p.id === playlistId)
+          if (index !== -1) {
+            draft.data.splice(index, 1)
+          }
+        })
+      },
     }),
     updatePlaylist: builder.mutation<void, { playlistId: string; body: UpdatePlaylistArgs }>({
       query: ({ playlistId, body }) => ({ method: 'put', url: `/playlists/${playlistId}`, body }),
-      invalidatesTags: ['Playlist'],
+      invalidatesTags: (_result, error) => (error ? [] : ['Playlist']),
+
+      onQueryStarted: ({ playlistId, body }, mutationLifeCycleApi) => {
+        return applyOptimisticUpdate(mutationLifeCycleApi, (draft) => {
+          const index = draft.data.findIndex((playlist) => playlist.id === playlistId)
+          if (index !== -1) {
+            draft.data[index].attributes = {
+              ...draft.data[index].attributes,
+              ...body.data.attributes,
+            }
+          }
+        })
+      },
     }),
     uploadPlaylistCover: builder.mutation<Images, { playlistId: string; file: File }>({
       query: ({ playlistId, file }) => {
@@ -46,11 +88,36 @@ export const playlistsApi = baseApi.injectEndpoints({
           body: formData,
         }
       },
-      invalidatesTags: ['Playlist'],
+      invalidatesTags: (_result, error) => (error ? [] : ['Playlist']),
+      onQueryStarted: ({ playlistId, file }, mutationLifeCycleApi) => {
+        const localImageUrl = URL.createObjectURL(file)
+        return applyOptimisticUpdate(mutationLifeCycleApi, (draft) => {
+          const playlist = draft.data.find((p) => p.id === playlistId)
+          if (playlist) {
+            playlist.attributes.images.main = [
+              {
+                type: 'original',
+                width: 100, // заглушка
+                height: 100, // заглушка
+                fileSize: file.size,
+                url: localImageUrl,
+              },
+            ]
+          }
+        })
+      },
     }),
     deletePlaylistCover: builder.mutation<void, string>({
       query: (playlistId) => ({ method: 'delete', url: `/playlists/${playlistId}/images/main` }),
-      invalidatesTags: ['Playlist'],
+      invalidatesTags: (_result, error) => (error ? [] : ['Playlist']),
+      onQueryStarted: (playlistId, mutationLifeCycleApi) => {
+        return applyOptimisticUpdate(mutationLifeCycleApi, (draft) => {
+          const playlist = draft.data.find((playlist) => playlist.id === playlistId)
+          if (playlist) {
+            playlist.attributes.images.main = []
+          }
+        })
+      },
     }),
   }),
 })
