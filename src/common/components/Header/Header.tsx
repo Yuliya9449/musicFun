@@ -1,6 +1,8 @@
 import s from './Header.module.css'
 import { NavLink } from 'react-router'
 import { RoutePath } from '@/common/constants'
+import { useGetMeQuery } from '@/features/auth/api/authApi'
+import { Login } from '@/features/auth/ui/Login/Login'
 
 const navItems = [
   { to: RoutePath.Main, label: 'Main' },
@@ -10,6 +12,8 @@ const navItems = [
 ]
 
 export const Header = () => {
+  const { data: meResponse } = useGetMeQuery()
+
   return (
     <header className={s.container}>
       <nav>
@@ -23,6 +27,7 @@ export const Header = () => {
           ))}
         </ul>
       </nav>
+      {meResponse ? meResponse.login : <Login />}
     </header>
   )
 }

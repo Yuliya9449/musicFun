@@ -43,7 +43,9 @@ export const handleApiError = (error: FetchBaseQueryError) => {
        *    }
        */
       // API key Error
-      if (isErrorWithProperty(error.data, 'message')) {
+      if (isErrorWithProperty(error.data, 'error')) {
+        errorToast({ message: error.data.error })
+      } else if (isErrorWithProperty(error.data, 'message')) {
         errorToast({ message: error.data.message })
       } else {
         errorToast({ message: JSON.stringify(error.data) })
@@ -91,7 +93,9 @@ export const handleApiError = (error: FetchBaseQueryError) => {
        * }
        */
       // Bad request (например слишком длинный title)
-      if (isErrorWithFieldErrors(error.data, 'detail')) {
+      if (isErrorWithProperty(error.data, 'error')) {
+        errorToast({ message: error.data.error })
+      } else if (isErrorWithFieldErrors(error.data, 'detail')) {
         errorToast({ message: trimToMaxLength(error.data.errors[0].detail) })
       } else {
         errorToast({ message: JSON.stringify(error.data) })

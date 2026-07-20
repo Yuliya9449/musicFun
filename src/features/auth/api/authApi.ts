@@ -1,12 +1,20 @@
 import { baseApi } from '@/app/api/baseApi'
-import type { MeResponse } from './authApi.types'
+import type { LoginArgs, LoginResponse, MeResponse } from './authApi.types'
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getMe: build.query<MeResponse, void>({
       query: () => '/auth/me',
     }),
+
+    login: build.mutation<LoginResponse, LoginArgs>({
+      query: (body) => ({
+        url: `/auth/login`,
+        method: 'post',
+        body: { ...body, accessTokenTTL: '3m' },
+      }),
+    }),
   }),
 })
 
-export const { useGetMeQuery } = authApi
+export const { useGetMeQuery, useLoginMutation } = authApi
