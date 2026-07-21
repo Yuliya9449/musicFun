@@ -3,7 +3,7 @@ import { RoutePath } from '@/common/constants'
 import { useEffect, useRef, useState } from 'react'
 import { errorToast } from '@/common/utils'
 
-export const Login = () => {
+export const OAuthLogin = () => {
   const [login] = useLoginMutation()
   // const [rememberMe, setRememberMe] = useState(false)
   // Флаг для защиты от множественных кликов
@@ -38,7 +38,7 @@ export const Login = () => {
     setIsProcessing(false)
   }
 
-  const loginHandler = () => {
+  const startOAuthFlow = () => {
     // Блокируем повторные клики
     if (isProcessing) return
     setIsProcessing(true)
@@ -57,7 +57,7 @@ export const Login = () => {
     }
 
     // Функция, которая будет принимать сообщения от popup-окна
-    const receiveMessage = (event: MessageEvent) => {
+    const handleOAuthMessage = (event: MessageEvent) => {
       // Защита от CSRF: принимаем сообщения только от нашего домена
       // (чтобы злоумышленник не мог отправить фейковый код с другого сайта)
       if (event.origin !== import.meta.env.VITE_DOMAIN_ADDRESS) return
@@ -85,8 +85,8 @@ export const Login = () => {
     }
 
     // Сохраняем ссылку на слушатель в ref, чтобы cleanup в useEffect мог его удалить
-    listenerRef.current = receiveMessage
-    window.addEventListener('message', receiveMessage)
+    listenerRef.current = handleOAuthMessage
+    window.addEventListener('message', handleOAuthMessage)
 
     timeoutRef.current = setTimeout(
       () => {
@@ -99,7 +99,7 @@ export const Login = () => {
   }
 
   return (
-    <button type="button" onClick={loginHandler} disabled={isProcessing}>
+    <button type="button" onClick={startOAuthFlow} disabled={isProcessing}>
       {isProcessing ? 'Opening...' : 'Login'}
     </button>
   )

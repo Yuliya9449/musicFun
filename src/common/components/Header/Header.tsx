@@ -1,8 +1,8 @@
-import s from './Header.module.css'
+import styles from './Header.module.css'
 import { NavLink } from 'react-router'
 import { RoutePath } from '@/common/constants'
-import { useGetMeQuery } from '@/features/auth/api/authApi'
-import { Login } from '@/features/auth/ui/Login/Login'
+import { useGetMeQuery, useLogoutMutation } from '@/features/auth/api/authApi'
+import { OAuthLogin } from '@/features/auth/ui/OAuthLogin/OAuthLogin'
 
 const navItems = [
   { to: RoutePath.Main, label: 'Main' },
@@ -12,22 +12,32 @@ const navItems = [
 ]
 
 export const Header = () => {
-  const { data: meResponse } = useGetMeQuery()
+  const { data: currentUser } = useGetMeQuery(undefined)
+  const [logout] = useLogoutMutation()
 
   return (
-    <header className={s.container}>
+    <header className={styles.container}>
       <nav>
-        <ul className={s.list}>
+        <ul className={styles.list}>
           {navItems.map((item) => (
             <li key={item.to}>
-              <NavLink to={item.to} className={({ isActive }) => `link ${isActive ? s.activeLink : ''}`}>
+              <NavLink to={item.to} className={({ isActive }) => `link ${isActive ? styles.activeLink : ''}`}>
                 {item.label}
               </NavLink>
             </li>
           ))}
         </ul>
       </nav>
-      {meResponse ? meResponse.login : <Login />}
+      {currentUser ? (
+        <div className={styles.userContainer}>
+          <span>{currentUser.login}</span>
+          <button type={'button'} onClick={() => logout()}>
+            logout
+          </button>
+        </div>
+      ) : (
+        <OAuthLogin />
+      )}
     </header>
   )
 }
