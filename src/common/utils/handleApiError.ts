@@ -1,7 +1,9 @@
 import type { FetchBaseQueryError } from '@reduxjs/toolkit/query/react'
 import { errorToast, isErrorWithFieldErrors, isErrorWithProperty, trimToMaxLength } from '@/common/utils'
 
-export const handleApiError = (error: FetchBaseQueryError) => {
+export const handleApiError = (error: FetchBaseQueryError, shouldHideNotification = false) => {
+  if (shouldHideNotification) return
+
   switch (error.status) {
     case 'FETCH_ERROR':
     case 'PARSING_ERROR':
@@ -28,12 +30,6 @@ export const handleApiError = (error: FetchBaseQueryError) => {
       }
       break
     }
-    /**
-     * 401 Example structure:
-     * data: {"message":"Unauthorized", "statusCode":401}
-     */
-    // Unauthorized
-    case 401:
     case 429: {
       /**
        * 429 Example structure:
