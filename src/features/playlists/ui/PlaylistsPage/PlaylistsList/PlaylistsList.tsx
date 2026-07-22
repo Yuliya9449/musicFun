@@ -23,6 +23,11 @@ export const PlaylistsList = ({ playlists, isPlaylistsLoading }: Props) => {
 
   const isPlaylistsEmpty = !isPlaylistsLoading && playlists.length === 0
 
+  // TODO loader
+  if (isPlaylistsLoading) {
+    return <span style={{ fontSize: '30px' }}>Playlists loading...</span>
+  }
+
   return (
     <div className={styles.items}>
       {isPlaylistsEmpty && <p>Playlists not found</p>}

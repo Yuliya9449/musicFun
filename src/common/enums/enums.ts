@@ -5,3 +5,14 @@ export const CurrentUserReaction = {
 } as const
 
 export type CurrentUserReaction = (typeof CurrentUserReaction)[keyof typeof CurrentUserReaction]
+
+export const RoutePath = {
+  Main: '/',
+  Playlists: '/playlists',
+  Tracks: '/tracks',
+  Profile: '/profile',
+  OAuthRedirect: '/oauth/callback',
+  NotFound: '*',
+} as const
+
+export type RoutePath = (typeof RoutePath)[keyof typeof RoutePath]

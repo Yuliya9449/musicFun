@@ -1,14 +1,13 @@
 import styles from './Header.module.css'
-import { NavLink } from 'react-router'
-import { RoutePath } from '@/common/constants'
+import { Link, NavLink } from 'react-router'
 import { useGetMeQuery, useLogoutMutation } from '@/features/auth/api/authApi'
 import { OAuthLogin } from '@/features/auth/ui/OAuthLogin/OAuthLogin'
+import { RoutePath } from '@/common/enums'
 
 const navItems = [
   { to: RoutePath.Main, label: 'Main' },
   { to: RoutePath.Playlists, label: 'Playlists' },
   { to: RoutePath.Tracks, label: 'Tracks' },
-  { to: RoutePath.Profile, label: 'Profile' },
 ]
 
 export const Header = () => {
@@ -30,7 +29,7 @@ export const Header = () => {
       </nav>
       {currentUser ? (
         <div className={styles.userContainer}>
-          <span>{currentUser.login}</span>
+          <Link to={RoutePath.Profile}>{currentUser.login}</Link>
           <button type={'button'} onClick={() => logout()}>
             logout
           </button>

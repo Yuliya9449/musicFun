@@ -1,7 +1,7 @@
 import { useLoginMutation } from '@/features/auth/api/authApi'
-import { RoutePath } from '@/common/constants'
 import { useEffect, useRef, useState } from 'react'
 import { errorToast } from '@/common/utils'
+import { RoutePath } from '@/common/enums'
 
 export const OAuthLogin = () => {
   const [login] = useLoginMutation()
