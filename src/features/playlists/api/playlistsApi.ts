@@ -2,11 +2,16 @@ import { baseApi } from '@/app/api/baseApi'
 import type {
   CreatePlaylistArgs,
   FetchPlaylistsArgs,
-  Playlist,
-  PlaylistsResponse,
+  FetchPlaylistsResponse,
   UpdatePlaylistArgs,
+  UploadPlaylistCoverArgs,
 } from '@/features/playlists/api/playlistsApi.types'
-import type { Images } from '@/common/types'
+import {
+  createPlaylistResponseSchema,
+  fetchPlaylistsResponseSchema,
+} from '@/features/playlists/model/playlists.schemas'
+import { withZodValidator } from '@/common/utils'
+import { imagesSchema } from '@/common/schemas'
 
 /**
  * Applies an optimistic update to the RTK Query cache with automatic rollback on error.
@@ -23,7 +28,7 @@ import type { Images } from '@/common/types'
  */
 const applyOptimisticUpdate = async (
   { getState, dispatch, queryFulfilled }: any,
-  updateDraft: (draft: PlaylistsResponse) => void,
+  updateDraft: (draft: FetchPlaylistsResponse) => void,
 ) => {
   const cachedArgs = playlistsApi.util.selectCachedArgsForQuery(getState(), 'fetchPlaylists')
   if (!cachedArgs.length) return
@@ -41,19 +46,21 @@ const applyOptimisticUpdate = async (
 
 export const playlistsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    fetchPlaylists: builder.query<PlaylistsResponse, FetchPlaylistsArgs>({
-      query: (params) => ({ url: `/playlists`, params }),
+    fetchPlaylists: builder.query({
+      query: (params: FetchPlaylistsArgs) => ({ url: `/playlists`, params }),
+      ...withZodValidator(fetchPlaylistsResponseSchema),
       providesTags: ['Playlist'],
     }),
-    createPlaylist: builder.mutation<{ data: Playlist }, CreatePlaylistArgs>({
-      query: (body) => ({ method: 'post', url: '/playlists', body }),
+    createPlaylist: builder.mutation({
+      query: (body: CreatePlaylistArgs) => ({ method: 'post', url: '/playlists', body }),
+      ...withZodValidator(createPlaylistResponseSchema),
       invalidatesTags: (_result, error) => (error ? [] : ['Playlist']),
     }),
     deletePlaylist: builder.mutation<void, string>({
       query: (playlistId) => ({ method: 'delete', url: `/playlists/${playlistId}` }),
       invalidatesTags: (_result, error) => (error ? [] : ['Playlist']),
       onQueryStarted: (playlistId, mutationLifeCycleApi) => {
-        return applyOptimisticUpdate(mutationLifeCycleApi, (draft: PlaylistsResponse) => {
+        return applyOptimisticUpdate(mutationLifeCycleApi, (draft: FetchPlaylistsResponse) => {
           const index = draft.data.findIndex((p) => p.id === playlistId)
           if (index !== -1) {
             draft.data.splice(index, 1)
@@ -77,17 +84,13 @@ export const playlistsApi = baseApi.injectEndpoints({
         })
       },
     }),
-    uploadPlaylistCover: builder.mutation<Images, { playlistId: string; file: File }>({
-      query: ({ playlistId, file }) => {
+    uploadPlaylistCover: builder.mutation({
+      query: ({ playlistId, file }: UploadPlaylistCoverArgs) => {
         const formData = new FormData()
         formData.append('file', file)
-
-        return {
-          method: 'post',
-          url: `/playlists/${playlistId}/images/main`,
-          body: formData,
-        }
+        return { method: 'post', url: `/playlists/${playlistId}/images/main`, body: formData }
       },
+      ...withZodValidator(imagesSchema),
       invalidatesTags: (_result, error) => (error ? [] : ['Playlist']),
       onQueryStarted: ({ playlistId, file }, mutationLifeCycleApi) => {
         const localImageUrl = URL.createObjectURL(file)

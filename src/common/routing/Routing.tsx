@@ -6,8 +6,8 @@ import { ProfilePage } from '@/features/auth/ui/ProfilePage/ProfilePage'
 import { PageNotFound } from '@/common/components'
 import { OAuthCallback } from '@/features/auth/ui/OAuthCallback/OAuthCallback'
 import { useGetMeQuery } from '@/features/auth/api/authApi'
-import { RoutePath } from '@/common/enums'
 import { ProtectedRoute } from './ProtectedRoute'
+import { RoutePath } from '@/common/enums'
 
 export const Routing = () => {
   const { data: currentUser, isLoading: isCurrentUserLoading } = useGetMeQuery()

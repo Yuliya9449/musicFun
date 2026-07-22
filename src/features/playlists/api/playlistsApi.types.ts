@@ -1,101 +1,56 @@
-import type { CurrentUserReaction } from '@/common/enums'
-import type { Images, Tag, User } from '@/common/types'
+import * as z from 'zod'
+import {
+  createPlaylistArgsSchema,
+  createPlaylistResponseSchema,
+  fetchPlaylistResponseSchema,
+  fetchPlaylistsArgsSchema,
+  fetchPlaylistsResponseSchema,
+  playlistAttributesSchema,
+  playlistMetaSchema,
+  playlistSchema,
+  playlistSummaryAttributesSchema,
+  playlistSummarySchema,
+  updatePlaylistArgsSchema,
+  uploadPlaylistCoverArgsSchema,
+} from '@/features/playlists/model/playlists.schemas'
 
 // ==========================================
 // 1. ПОЛНЫЙ плейлист (для детальной страницы)
 // ==========================================
-export type PlaylistAttributes = {
-  title: string
-  description: string
-  addedAt: string
-  updatedAt: string
-  order: number
-  user: User
-  images: Images
-  tags: Tag[]
-  likesCount: number
-  dislikesCount: number
-  currentUserReaction: CurrentUserReaction
-  tracksCount: number
-  duration: number
-}
 
-export type Playlist = {
-  id: string
-  type: 'playlists'
-  attributes: PlaylistAttributes
-}
+export type PlaylistAttributes = z.infer<typeof playlistAttributesSchema>
+export type Playlist = z.infer<typeof playlistSchema>
 
 // ==========================================
 // 2. КРАТКИЙ плейлист (для списка, без description)
 // ==========================================
-export type PlaylistSummaryAttributes = Omit<PlaylistAttributes, 'description'>
 
-export type PlaylistSummary = {
-  id: string
-  type: 'playlists'
-  attributes: PlaylistSummaryAttributes
-}
-
+export type PlaylistSummaryAttributes = z.infer<typeof playlistSummaryAttributesSchema>
+export type PlaylistSummary = z.infer<typeof playlistSummarySchema>
 // ==========================================
 // 3. Ответы API
 // ==========================================
-// Ответ для GET /playlists (список)
-export type PlaylistsResponse = {
-  data: PlaylistSummary[] // <-- Сразу видно, что это краткие элементы
-  meta: PlaylistMeta
-}
 
-// Ответ для GET /playlists/:id (один элемент)
-export type PlaylistResponse = {
-  data: Playlist // <-- Сразу видно, что это полный элемент
-}
+export type PlaylistMeta = z.infer<typeof playlistMetaSchema>
 
-// ==========================================
-// 4. Остальные типы
-// ==========================================
-export type PlaylistMeta = {
-  totalCount: number
-  page: number
-  pageSize: number
-  pagesCount: number
-}
+/**
+ * Ответ для GET /playlists (список плэйлистов)
+ */
+export type FetchPlaylistsResponse = z.infer<typeof fetchPlaylistsResponseSchema>
+
+/**
+ * Ответ для GET /playlists/:id (один плэйлист)
+ */
+export type FetchPlaylistResponse = z.infer<typeof fetchPlaylistResponseSchema>
+
+export type CreatePlaylistResponse = z.infer<typeof createPlaylistResponseSchema>
 
 // ==========================================
-// 5. Аргументы для API-запросов (Queries & Mutations)
+// 4. Аргументы для API-запросов (Queries & Mutations)
 // ==========================================
 
-// Arguments
-export type FetchPlaylistsArgs = {
-  pageNumber?: number
-  pageSize?: number
-  search?: string
-  sortBy?: 'addedAt' | 'likesCount'
-  sortDirection?: 'asc' | 'desc'
-  tagsIds?: string[]
-  userId?: string
-  trackId?: string
-  onlyLikedByMe?: boolean
-}
-
-// Arguments
-export type CreatePlaylistArgs = {
-  data: {
-    type: 'playlists'
-    attributes: { title: string; description: string }
-  }
-}
-
-// Arguments
-export type UpdatePlaylistArgs = {
-  data: {
-    type: 'playlists'
-    attributes: {
-      title: string
-      description: string | null
-      tagIds: string[]
-    }
-  }
-}
-
+export type FetchPlaylistsArgs = z.infer<typeof fetchPlaylistsArgsSchema>
+export type CreatePlaylistArgs = z.infer<typeof createPlaylistArgsSchema>
+export type UpdatePlaylistArgs = z.infer<typeof updatePlaylistArgsSchema>
 export type UpdatePlaylistFormValues = UpdatePlaylistArgs['data']['attributes']
+export type UploadPlaylistCoverArgs = z.infer<typeof uploadPlaylistCoverArgsSchema>

@@ -1,6 +1,6 @@
-import { RoutePath } from '@/common/enums'
 import { Navigate, Outlet } from 'react-router'
 import type { PropsWithChildren } from 'react'
+import { RoutePath } from '@/common/enums'
 
 type Props = PropsWithChildren<{
   isAllowed: boolean

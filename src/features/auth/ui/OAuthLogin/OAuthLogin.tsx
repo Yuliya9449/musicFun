@@ -1,6 +1,7 @@
 import { useLoginMutation } from '@/features/auth/api/authApi'
 import { useEffect, useRef, useState } from 'react'
 import { errorToast } from '@/common/utils'
+
 import { RoutePath } from '@/common/enums'
 
 export const OAuthLogin = () => {
@@ -103,10 +104,4 @@ export const OAuthLogin = () => {
       {isProcessing ? 'Opening...' : 'Login'}
     </button>
   )
-
-  // return (
-  //   <button type={'button'} onClick={loginHandler}>
-  //     login
-  //   </button>
-  // )
 }
