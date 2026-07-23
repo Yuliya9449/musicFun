@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import {
   createPlaylistArgsSchema,
+  createPlaylistFormSchema,
   createPlaylistResponseSchema,
   fetchPlaylistResponseSchema,
   fetchPlaylistsArgsSchema,
@@ -51,6 +52,7 @@ export type CreatePlaylistResponse = z.infer<typeof createPlaylistResponseSchema
 
 export type FetchPlaylistsArgs = z.infer<typeof fetchPlaylistsArgsSchema>
 export type CreatePlaylistArgs = z.infer<typeof createPlaylistArgsSchema>
+export type CreatePlaylistFormValues = z.infer<typeof createPlaylistFormSchema>
 export type UpdatePlaylistArgs = z.infer<typeof updatePlaylistArgsSchema>
 export type UpdatePlaylistFormValues = UpdatePlaylistArgs['data']['attributes']
 export type UploadPlaylistCoverArgs = z.infer<typeof uploadPlaylistCoverArgsSchema>

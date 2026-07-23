@@ -5,7 +5,7 @@ import { PlaylistsList } from '@/features/playlists/ui/PlaylistsPage/PlaylistsLi
 import { CreatePlaylistForm } from '@/features/playlists/ui/PlaylistsPage/CreatePlaylistForm/CreatePlaylistForm'
 
 export const ProfilePage = () => {
-  const { data: currentUser, isLoading: isCurrentUserLoading } = useGetMeQuery()
+  const { data: currentUser, isLoading: isCurrentUserLoading } = useGetMeQuery(undefined)
   const { data: playlistsResponse, isLoading: isPlaylistsLoading } = useFetchPlaylistsQuery(
     { userId: currentUser?.userId },
     { skip: !currentUser },

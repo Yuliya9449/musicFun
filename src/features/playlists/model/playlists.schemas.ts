@@ -86,16 +86,23 @@ export const fetchPlaylistsArgsSchema = z.object({
   onlyLikedByMe: z.boolean().optional(),
 })
 
+// для формы
+export const createPlaylistFormSchema = z.object({
+  title: z
+    .string()
+    .min(1, 'The title length must be more than 1 character')
+    .max(100, 'The title length must be less than 100 characters'),
+  description: z
+    .string()
+    .max(1000, 'The description length must be less than 1000 characters.')
+    .transform((val) => (val === '' ? null : val))
+    .nullable(),
+})
+
 export const createPlaylistArgsSchema = z.object({
   data: z.object({
     type: z.literal('playlists'),
-    attributes: z.object({
-      title: z
-        .string()
-        .min(1, 'The title length must be more than 1 character')
-        .max(100, 'The title length must be less than 100 characters'),
-      description: z.string().max(1000, 'The description length must be less than 1000 characters.').nullable(),
-    }),
+    attributes: createPlaylistFormSchema,
   }),
 })
 
