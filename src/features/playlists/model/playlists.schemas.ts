@@ -67,7 +67,7 @@ export const fetchPlaylistResponseSchema = z.object({
 })
 
 export const createPlaylistResponseSchema = z.object({
-  data: playlistSchema,
+  data: playlistSummarySchema,
 })
 
 // ==========================================

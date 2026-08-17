@@ -56,3 +56,21 @@ export type CreatePlaylistFormValues = z.infer<typeof createPlaylistFormSchema>
 export type UpdatePlaylistArgs = z.infer<typeof updatePlaylistArgsSchema>
 export type UpdatePlaylistFormValues = UpdatePlaylistArgs['data']['attributes']
 export type UploadPlaylistCoverArgs = z.infer<typeof uploadPlaylistCoverArgsSchema>
+
+// ==========================================
+// 5. WebSocket Events
+// ==========================================
+
+export type PlaylistCreatedEvent = {
+  type: 'tracks.playlist-created'
+  payload: {
+    data: Playlist
+  }
+}
+
+export type PlaylistUpdatedEvent = {
+  type: 'tracks.playlist-updated'
+  payload: {
+    data: Playlist
+  }
+}

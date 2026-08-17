@@ -3,6 +3,8 @@ import type {
   CreatePlaylistArgs,
   FetchPlaylistsArgs,
   FetchPlaylistsResponse,
+  PlaylistCreatedEvent,
+  PlaylistUpdatedEvent,
   UpdatePlaylistArgs,
   UploadPlaylistCoverArgs,
 } from '@/features/playlists/api/playlistsApi.types'
@@ -12,6 +14,8 @@ import {
 } from '@/features/playlists/model/playlists.schemas'
 import { withZodValidator } from '@/common/utils'
 import { imagesSchema } from '@/common/schemas'
+import { SOCKET_EVENTS } from '@/common/enums'
+import { subscribeToEvent } from '@/common/socket/socket'
 
 /**
  * Applies an optimistic update to the RTK Query cache with automatic rollback on error.
@@ -50,6 +54,36 @@ export const playlistsApi = baseApi.injectEndpoints({
       query: (params: FetchPlaylistsArgs) => ({ url: `/playlists`, params }),
       ...withZodValidator(fetchPlaylistsResponseSchema),
       providesTags: ['Playlist'],
+      keepUnusedDataFor: 0, // 👈 очистка сразу после размонтирования
+      onCacheEntryAdded: async (_arg, { cacheDataLoaded, cacheEntryRemoved, updateCachedData, dispatch }) => {
+        // Ждем разрешения начального запроса перед продолжением
+        await cacheDataLoaded
+
+        const unsubscribes = [
+          subscribeToEvent<PlaylistCreatedEvent>(SOCKET_EVENTS.PLAYLIST_CREATED, (_msg) => {
+            dispatch(playlistsApi.util.invalidateTags(['Playlist']))
+            // const newPlaylist = msg.payload.data
+            // updateCachedData((state) => {
+            //   state.data.pop()
+            //   state.data.unshift(newPlaylist)
+            //   state.meta.totalCount = state.meta.totalCount + 1
+            //   state.meta.pagesCount = Math.ceil(state.meta.totalCount / state.meta.pageSize)
+            // })
+          }),
+          subscribeToEvent<PlaylistUpdatedEvent>(SOCKET_EVENTS.PLAYLIST_UPDATED, (msg) => {
+            const updatedPlaylist = msg.payload.data
+            updateCachedData((state) => {
+              const playlist = state.data.find((p) => p.id === updatedPlaylist.id)
+              if (playlist) {
+                Object.assign(playlist, updatedPlaylist)
+              }
+            })
+          }),
+        ]
+
+        await cacheEntryRemoved
+        unsubscribes.forEach((unsubscribe) => unsubscribe())
+      },
     }),
     createPlaylist: builder.mutation({
       query: (body: CreatePlaylistArgs) => ({ method: 'post', url: '/playlists', body }),

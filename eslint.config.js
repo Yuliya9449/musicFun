@@ -19,7 +19,7 @@ export default defineConfig([
       globals: globals.browser,
     },
     rules: {
-      'no-console': ['error', { allow: ['warn', 'error'] }], // Предупреждать о console.log, но разрешить warn и error
+      'no-console': ['error', { allow: ['warn', 'error', 'info'] }], // Предупреждать о console.log, но разрешить warn и error
       'no-debugger': 'error', // предупреждение о debugger
       'no-useless-assignment': 'warn', // предупреждение о бесполезном присваивании
       'no-unused-vars': 'off', // Отключаем базовое правило (неиспользуемые переменные)
